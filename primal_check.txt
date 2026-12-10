@@ -1,0 +1,5 @@
+Exact primal moment and positivity checks: PASS
+Primal objective = -104625.61183414613
+Submitted dual objective = -104625.61183720287
+Exact gap < 1/40: True
+Optimal integer score (conditional on official dual acceptance): -104626

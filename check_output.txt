@@ -1,0 +1,1 @@
+{"valid": true, "level": "A", "milestone": "L3", "score": -104626, "objective": -104626, "improves_record": true, "message": "Certified lower bound under the fixed tree-level FESR assumptions."}

@@ -1,0 +1,313 @@
+name: PC-225 final exact optimum kernel verification
+on:
+  push:
+    paths:
+      - 'ExactMain.lean'
+      - 'ExactMainCore.lean'
+      - 'ExactUniqueness.lean'
+      - 'ContactSign.lean'
+      - 'RootEquations.lean'
+      - 'ContactCertificate.lean'
+      - 'ContactPoly.lean'
+      - 'AlgebraicModel.lean'
+      - 'generate_contacts.py'
+      - 'RootMain.lean'
+      - 'RootCertificateCore.lean'
+      - 'generate_root.py'
+      - '.github/workflows/exact.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+      - uses: actions/cache/restore@v4
+        id: lake-cache
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Initialize Mathlib
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        run: |
+          lake update
+          lake exe cache get
+      - uses: actions/cache/save@v4
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Build shared verified foundations and generate certificates
+        run: |
+          set -eo pipefail
+          mkdir -p .lake/build/lib/lean bundle/lib bundle/src
+          for module in Core PolynomialCore PrimalCore ModelCore CertificateCore BanachCore IntervalCore SlopeCore RootCertificateCore ContactPoly AlgebraicModel ContactCertificate; do
+            lake env lean -o .lake/build/lib/lean/"$module".olean "$module".lean 2>&1 | tee "$module".log
+          done
+          python3 generate_root.py
+          python3 generate_contacts.py
+          lake env lean -o .lake/build/lib/lean/RootData.olean RootData.lean 2>&1 | tee RootData.log
+          cp .lake/build/lib/lean/*.olean bundle/lib/
+          cp RootData.lean ContactBlock*.lean ExactContactData.lean bundle/src/
+          if grep -E 'sorryAx|error:' *.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-prepared
+          path: bundle/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-prepare-logs
+          path: '*.log'
+  root:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+      - uses: actions/cache/restore@v4
+        id: lake-cache
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Initialize Mathlib
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        run: |
+          lake update
+          lake exe cache get
+      - uses: actions/cache/save@v4
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-prepared
+          path: bundle
+      - name: Restore shared proof modules
+        run: |
+          mkdir -p .lake/build/lib/lean
+          cp bundle/lib/*.olean .lake/build/lib/lean/
+          cp bundle/src/*.lean .
+      - name: Kernel-check the concrete algebraic root
+        timeout-minutes: 25
+        run: |
+          set -eo pipefail
+          lake env lean -o .lake/build/lib/lean/RootMain.olean RootMain.lean 2>&1 | tee RootMain.log
+          grep -F "'PC225.pc225_algebraic_root' depends on axioms: [propext, Classical.choice, Quot.sound]" RootMain.log
+          mkdir -p checked
+          cp .lake/build/lib/lean/RootMain.olean checked/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-root-checked
+          path: checked/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-root-logs
+          path: RootMain.log
+  model:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+      - uses: actions/cache/restore@v4
+        id: lake-cache
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Initialize Mathlib
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        run: |
+          lake update
+          lake exe cache get
+      - uses: actions/cache/save@v4
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-prepared
+          path: bundle
+      - name: Restore shared proof modules
+        run: |
+          mkdir -p .lake/build/lib/lean
+          cp bundle/lib/*.olean .lake/build/lib/lean/
+          cp bundle/src/*.lean .
+      - name: Kernel-check root equations, attainment and uniqueness
+        run: |
+          set -eo pipefail
+          mkdir -p checked
+          for module in RootEquations ContactSign ExactMainCore ExactUniqueness; do
+            lake env lean -o .lake/build/lib/lean/"$module".olean "$module".lean 2>&1 | tee "$module".log
+            cp .lake/build/lib/lean/"$module".olean checked/
+          done
+          if grep -E 'sorryAx|error:' *.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-model-checked
+          path: checked/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-model-logs
+          path: '*.log'
+  blocks:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        block: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    runs-on: ubuntu-latest
+    steps:      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+      - uses: actions/cache/restore@v4
+        id: lake-cache
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Initialize Mathlib
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        run: |
+          lake update
+          lake exe cache get
+      - uses: actions/cache/save@v4
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-prepared
+          path: bundle
+      - name: Restore shared proof modules
+        run: |
+          mkdir -p .lake/build/lib/lean
+          cp bundle/lib/*.olean .lake/build/lib/lean/
+          cp bundle/src/*.lean .
+      - name: Check eight exact contact polynomials
+        timeout-minutes: 25
+        run: |
+          set -eo pipefail
+          n=${{ matrix.block }}
+          lake env lean -o .lake/build/lib/lean/ContactBlock"$n".olean ContactBlock"$n".lean 2>&1 | tee ContactBlock"$n".log
+          python3 - "$n" <<'PY'
+          import sys,re
+          s=open('ContactBlock'+sys.argv[1]+'.log').read()
+          reports=re.findall(r"depends on axioms: \[(.*?)\]",s)
+          assert len(reports)==8,(len(reports),s)
+          for r in reports:
+              assert set(x.strip() for x in r.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'},r
+          PY
+          mkdir -p checked
+          cp .lake/build/lib/lean/ContactBlock"$n".olean checked/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-block-${{ matrix.block }}-checked
+          path: checked/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-block-${{ matrix.block }}-logs
+          path: 'ContactBlock*.log'
+  final:
+    needs: [prepare, root, model, blocks]
+    runs-on: ubuntu-latest
+    steps:      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+      - uses: actions/cache/restore@v4
+        id: lake-cache
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Initialize Mathlib
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        run: |
+          lake update
+          lake exe cache get
+      - uses: actions/cache/save@v4
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-prepared
+          path: bundle
+      - name: Restore shared proof modules
+        run: |
+          mkdir -p .lake/build/lib/lean
+          cp bundle/lib/*.olean .lake/build/lib/lean/
+          cp bundle/src/*.lean .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: exact-*-checked
+          path: checked
+          merge-multiple: true
+      - name: Verify final unconditional optimum and uniqueness
+        run: |
+          set -eo pipefail
+          cp checked/*.olean .lake/build/lib/lean/
+          lake env lean -o .lake/build/lib/lean/ExactContactData.olean ExactContactData.lean 2>&1 | tee ExactContactData.log
+          lake env lean ExactMain.lean 2>&1 | tee ExactMain.log
+          python3 - <<'PY'
+          import re
+          s=open('ExactMain.log').read()
+          reports=re.findall(r"'([^']+)' depends on axioms: \[(.*?)\]",s)
+          expected={'PC225.pc225_exact_optimum','PC225.pc225_unique_optimizer','PC225.pc225_optimum_enclosure'}
+          assert {n for n,_ in reports}==expected,reports
+          for n,r in reports:
+              assert set(x.strip() for x in r.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'},(n,r)
+          print('Exact global optimum, unique optimizer and rigorous decimal enclosure: kernel verified.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-final-logs
+          path: '*.log'

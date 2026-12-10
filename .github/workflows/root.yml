@@ -60,6 +60,14 @@ jobs:
               assert set(x.strip() for x in report.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, report
           print('Root-certificate foundation: twenty-nine theorem audits passed.')
           PY
+      - name: Check concrete eleven-variable root certificate
+        timeout-minutes: 20
+        run: |
+          set -eo pipefail
+          python3 generate_root.py
+          lake env lean -o .lake/build/lib/lean/RootData.olean RootData.lean 2>&1 | tee RootData.log
+          lake env lean RootMain.lean 2>&1 | tee RootMain.log
+          grep -F "'PC225.pc225_algebraic_root' depends on axioms: [propext, Classical.choice, Quot.sound]" RootMain.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

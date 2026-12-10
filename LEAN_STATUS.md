@@ -1,53 +1,51 @@
 # Supplemental Lean project status
 
-This is a new independent Lean formalization, not the original official
-Python checker. No official Lean theorem was supplied in the task.
+The original PC-225 checker is Python (A/L3). This repository adds
+independent Lean verification.
 
-## Verified
+## Completed: rational bound and globally optimal integer score
 
-Run [48543132157](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48543132157)
-completed successfully at commit `aa07d87bd94c120878ae72cf1255d81450e3360e`.
-All seven Core theorems compiled, each depending only on
-`propext`, `Classical.choice`, `Quot.sound`:
+Run [48546630954](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48546630954)
+completed with both Lean and Python jobs successful, at commit
+`0190069ee6e6474b91c7461f4dbd852cdd48ce6a`.
 
-- cleared_eq
-- residual_nonneg
-- moment_weak_duality
-- moment_attainment
-- certified_beta_nonneg
-- certified_bound_exact
-- certified_score_interval
+**54 audited named theorems** (39 core + 9 segment + 2 dual + 4 main)
+depend only on propext, Classical.choice and Quot.sound. The fully
+assembled theorem `PC225.pc225_integer_optimum` proves
+`-104626 ≤ optimum ∧ optimum < -104625`.
+The measure domain is the full closed energy interval and all
+nonnegative even spins; arbitrary positive feasible measures are
+allowed, not just atomic measures. The exact rational dual and five-atom
+primal witnesses are fully verified.
 
-The independent exact Python proof was also rerun successfully in the
-Python job of [48543424876](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48543424876).
-The six principal files matched the original Git blob hashes; the
-rational certificates and algebraic optimum checks all passed.
+Reproduce by running the workflow in .github/workflows/lean.yml.
+The generator generate_bernstein.py is untrusted: all generated
+polynomial identities and inequalities are proved by the Lean kernel.
 
-Run [48543424876](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48543424876) also completed successfully, including both Python and Lean jobs. Seven additional PolynomialCore theorems passed with the same three standard axioms: crossing_expansion, energy_expansion, bernstein_nonneg, crossing_tail_expansion, tailHigh_nonneg, spin_tail_nonneg, high_spin_X.
+## Exact algebraic optimum (in development)
 
-## Submitted for additional Lean compilation
+Run [48547353011](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48547353011)
+successfully compiled the independent BanachCore, IntervalCore and
+SlopeCore modules (22 standard-axiom reports). The final
+RootCertificateCore assembly still required fixes; these have been
+committed. The exact rational expression generator has passed, with
+contraction upper bound displayed as 3.8231956998313246e-44 and center
+correction displayed as 4.63877790901e-74. This replay is Python evidence,
+not a Lean proof of the specific root.
 
-- PrimalCore.lean: concrete five-atom rational primal witness, exact
-  moments, positive masses and objective.
-- [Latest combined run 48543576330](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48543576330).
+RootMain.lean and generate_root.py implement the proposed concrete
+root proof. The updated root workflow is triggered by commit
+`cef0729f5baf8765825c6a9b71bff91e31ea4aba`.
 
-These additional modules have been authored and CI requested; do not
-interpret an uncompleted run as a verified theorem.
+Remaining:
 
-## Remaining obligations
+1. Kernel-check the concrete 11-dimensional root certificate.
+2. Prove its equations equal the precise moment and contact conditions.
+3. Verify strict global positivity of the algebraic contact quotients,
+   including all spins; prove attainment, zero primal-dual gap and
+   uniqueness of the measure.
+4. Audit the final unconditional exact optimum theorem.
 
-1. Prove and verify the concrete rational Bernstein coefficient tables
-   and their exact relation to the kernel definitions, including every
-   finite spin and the unbounded spin tail.
-2. Connect the explicit finite atomic witness to the full
-   measure-theoretic feasible set.
-3. Prove existence of the isolated algebraic root and its contact
-   identities with the full contraction certificate.
-4. Formalize strict global positivity of the algebraic contact
-   quotients and uniqueness of the optimal measure.
-5. Assemble and audit the unconditional exact global optimum theorem.
-
-Only the three standard Lean axioms (or a subset) are permitted. No custom
-axioms, admitted proofs or native-code-trust shortcuts count as completion.
-The official A/L3 checker and the independent exact Python result remain
-separate from the incomplete Lean formalization.
+The exact real optimum and optimizer uniqueness are currently certified
+by the separate exact Python proof, not yet by Lean. No L4 official
+verdict is claimed. See trace/ for redacted development evidence.

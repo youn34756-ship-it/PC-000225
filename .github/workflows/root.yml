@@ -47,14 +47,15 @@ jobs:
           mkdir -p .lake/build/lib/lean
           lake env lean -o .lake/build/lib/lean/BanachCore.olean BanachCore.lean 2>&1 | tee BanachCore.log
           lake env lean -o .lake/build/lib/lean/IntervalCore.olean IntervalCore.lean 2>&1 | tee IntervalCore.log
+          lake env lean -o .lake/build/lib/lean/SlopeCore.olean SlopeCore.lean 2>&1 | tee SlopeCore.log
           python3 - <<'PY'
           import re
-          s=open('BanachCore.log').read()+open('IntervalCore.log').read()
+          s=open('BanachCore.log').read()+open('IntervalCore.log').read()+open('SlopeCore.log').read()
           reports=re.findall(r"depends on axioms: \[(.*?)\]",s)
-          assert len(reports)==13,(len(reports),s)
+          assert len(reports)==22,(len(reports),s)
           for report in reports:
               assert set(x.strip() for x in report.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, report
-          print('Root-certificate foundation: thirteen theorem audits passed.')
+          print('Root-certificate foundation: twenty-two theorem audits passed.')
           PY
       - uses: actions/upload-artifact@v4
         if: always()

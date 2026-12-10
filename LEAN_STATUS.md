@@ -22,30 +22,31 @@ Reproduce by running the workflow in .github/workflows/lean.yml.
 The generator generate_bernstein.py is untrusted: all generated
 polynomial identities and inequalities are proved by the Lean kernel.
 
-## Exact algebraic optimum (in development)
+## Exact algebraic optimum: verified root and equation correspondence
 
-Run [48547353011](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48547353011)
-successfully compiled the independent BanachCore, IntervalCore and
-SlopeCore modules (22 standard-axiom reports). The final
-RootCertificateCore assembly still required fixes; these have been
-committed. The exact rational expression generator has passed, with
-contraction upper bound displayed as 3.8231956998313246e-44 and center
-correction displayed as 4.63877790901e-74. This replay is Python evidence,
-not a Lean proof of the specific root.
+Run [48549476068](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48549476068)
+completed successfully. The 29 root-certificate foundation reports and
+the concrete theorem `PC225.pc225_algebraic_root` depend only on
+propext, Classical.choice and Quot.sound. The unique root in the
+specified radius-10^-48 ball is proved by the Lean kernel, using
+rational interval bounds and ordinary kernel reduction, not native_decide.
 
-RootMain.lean and generate_root.py implement the proposed concrete
-root proof. The updated root workflow is triggered by commit
-`cef0729f5baf8765825c6a9b71bff91e31ea4aba`.
+Run [48551421817](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48551421817)
+successfully compiled the contact polynomial calculus, exact model
+coefficient identities, interval Bernstein soundness, and all 13
+RootEquations theorems. In particular `root_contact_conditions`
+proves the physical contact conditions, stationary conditions,
+positive masses and five moment constraints for the root. This run
+then failed on two subsequent ContactSign proofs, since corrected.
 
-Remaining:
+The exact contact generator independently reproduces 182 Bernstein
+leaves. Its output is untrusted until Lean checks the corresponding
+strict inequalities. ExactMainCore, ExactUniqueness and ExactMain are
+written; their final kernel audit is still required.
 
-1. Kernel-check the concrete 11-dimensional root certificate.
-2. Prove its equations equal the precise moment and contact conditions.
-3. Verify strict global positivity of the algebraic contact quotients,
-   including all spins; prove attainment, zero primal-dual gap and
-   uniqueness of the measure.
-4. Audit the final unconditional exact optimum theorem.
-
-The exact real optimum and optimizer uniqueness are currently certified
-by the separate exact Python proof, not yet by Lean. No L4 official
-verdict is claimed. See trace/ for redacted development evidence.
+Current parallel verification: [48552192584](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48552192584).
+The final expected declarations are `PC225.pc225_exact_optimum`,
+`PC225.pc225_unique_optimizer`, and `PC225.pc225_optimum_enclosure`.
+No complete exact optimum Lean verdict is claimed before that audit.
+The official Python checker remains A/L3; the supplemental Lean proof
+does not change the official checker's milestone logic.

@@ -56,8 +56,8 @@ theorem sound_var (B : Fin n → QInterval) (i : Fin n) :
   refine ⟨fun j => if j=i then 1 else 0, ?_, ?_⟩
   · intro j
     by_cases hj : j=i
-    · simpa only [var, hj, if_pos, Rat.cast_one] using QInterval.lit_contains 1
-    · simpa only [var, hj, if_neg, Rat.cast_zero] using QInterval.lit_contains 0
+    · simpa [var, hj] using QInterval.lit_contains 1
+    · simpa [var, hj] using QInterval.lit_contains 0
   · calc
       x i-y i = ∑ j : Fin n, if j=i then x j-y j else 0 := by simp
       _ = ∑ j : Fin n, (if j=i then 1 else 0)*(x j-y j) := by

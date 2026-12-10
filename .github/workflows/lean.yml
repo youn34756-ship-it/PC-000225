@@ -59,12 +59,33 @@ jobs:
               assert set(x.strip() for x in report.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, report
           print('Thirty-nine theorem axiom audits passed.')
           PY
-      - name: Generate and test first Bernstein segment
+      - name: Verify all nine rational Bernstein segments and the assembled theorem
         run: |
-          set -o pipefail
+          set -eo pipefail
           python3 generate_bernstein.py
-          lake env lean -o .lake/build/lib/lean/Seg0.olean Seg0.lean 2>&1 | tee Seg0.log
-          grep -F "'PC225.Seg0.verified' depends on axioms: [propext, Classical.choice, Quot.sound]" Seg0.log
+          seq 0 8 | xargs -P 2 -I '{}' bash -c 'set -eo pipefail; lake env lean -o .lake/build/lib/lean/Seg"$1".olean Seg"$1".lean 2>&1 | tee Seg"$1".log' _ '{}'
+          lake env lean -o .lake/build/lib/lean/RationalDual.olean RationalDual.lean 2>&1 | tee RationalDual.log
+          lake env lean RationalMain.lean 2>&1 | tee RationalMain.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          logs=[*map(lambda n: Path(f'Seg{n}.log'),range(9)),Path('RationalDual.log'),Path('RationalMain.log')]
+          s='\n'.join(p.read_text() for p in logs)
+          assert 'sorryAx' not in s and 'error:' not in s
+          reports=re.findall(r"depends on axioms: \[(.*?)\]",s)
+          assert len(reports)==15,(len(reports),s)
+          for report in reports:
+              assert set(x.strip() for x in report.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, report
+          assert 'PC225.pc225_integer_optimum' in s
+          print('All nine segments, the universal bound, and integer optimum are kernel-verified.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generated-lean-certificates
+          path: |
+            Seg*.lean
+            RationalDual.lean
       - uses: actions/upload-artifact@v4
         if: always()
         with:

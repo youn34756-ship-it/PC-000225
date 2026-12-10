@@ -35,7 +35,7 @@ theorem matVec_left_inv {n : ℕ} (A B : Fin n → Fin n → ℚ)
         rw [Finset.sum_comm]
         simp_rw [Finset.sum_mul]
     _ = v i := by
-        simp only [hreal,ite_mul,one_mul,zero_mul,Finset.sum_ite_eq',Finset.mem_univ,if_true]
+        simp [hreal,ite_mul,eq_comm]
 
 theorem matVec_zero_iff {n : ℕ} (A B : Fin n → Fin n → ℚ)
     (h : ∀ i j, ∑ k, B i k * A k j = if i=j then 1 else 0)
@@ -139,7 +139,11 @@ theorem root_certificate {n : ℕ} (f : Fin n → RExpr n)
     have habs' : |(cr - matVec A (F cr)) i - cr i| ≤ (r:ℝ)/2 := by
       have hle := habs.trans hq
       simpa [RExpr.eval_stepExpr,F,cr,realCenter,sub_eq_add_neg,correctionBound,stepBounds] using hle
-    rw [Real.dist_eq]
+    have hEq : (cr - matVec A (F cr)) i - cr i = -matVec A (F cr) i := by
+      simp only [Pi.sub_apply]
+      ring
+    rw [hEq,abs_neg] at habs'
+    rw [Real.dist_eq,hEq,abs_neg]
     norm_num
     linarith
   · intro x hx y hy
@@ -151,7 +155,9 @@ theorem root_certificate {n : ℕ} (f : Fin n → RExpr n)
       (RExpr.stepExpr A f i) (hGood i)
     have h := SlopeBounds.sound_lipschitz hs x y hx' hy'
     have hrow : (∑ j, (((stepBounds c r A f i).slope j).absBound : ℝ)) ≤ (1/2:ℝ) := by
-      exact_mod_cast hSlope i
+      have hq := hSlope i
+      unfold slopeRowNorm at hq
+      exact_mod_cast hq
     have hle := h.trans (mul_le_mul_of_nonneg_right hrow dist_nonneg)
     simpa [RExpr.eval_stepExpr,F,stepBounds] using hle
 

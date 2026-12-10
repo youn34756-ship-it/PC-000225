@@ -6,6 +6,8 @@ on:
       - 'IntervalCore.lean'
       - 'SlopeCore.lean'
       - 'RootSystem.lean'
+      - 'RootCertificateCore.lean'
+      - 'RootMain.lean'
       - 'generate_root.py'
       - '.github/workflows/root.yml'
   workflow_dispatch:
@@ -48,17 +50,33 @@ jobs:
           lake env lean -o .lake/build/lib/lean/BanachCore.olean BanachCore.lean 2>&1 | tee BanachCore.log
           lake env lean -o .lake/build/lib/lean/IntervalCore.olean IntervalCore.lean 2>&1 | tee IntervalCore.log
           lake env lean -o .lake/build/lib/lean/SlopeCore.olean SlopeCore.lean 2>&1 | tee SlopeCore.log
+          lake env lean -o .lake/build/lib/lean/RootCertificateCore.olean RootCertificateCore.lean 2>&1 | tee RootCertificateCore.log
           python3 - <<'PY'
           import re
-          s=open('BanachCore.log').read()+open('IntervalCore.log').read()+open('SlopeCore.log').read()
+          s=open('BanachCore.log').read()+open('IntervalCore.log').read()+open('SlopeCore.log').read()+open('RootCertificateCore.log').read()
           reports=re.findall(r"depends on axioms: \[(.*?)\]",s)
-          assert len(reports)==22,(len(reports),s)
+          assert len(reports)==29,(len(reports),s)
           for report in reports:
               assert set(x.strip() for x in report.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, report
-          print('Root-certificate foundation: twenty-two theorem audits passed.')
+          print('Root-certificate foundation: twenty-nine theorem audits passed.')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: root-development-logs
           path: '*.log'
+  root-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replay exact expression generator
+        run: |
+          set -eo pipefail
+          python3 generate_root.py | tee root-data.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generated-root-data
+          path: |
+            RootData.lean
+            root-data.log

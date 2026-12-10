@@ -181,8 +181,20 @@ not the optimization over all physical crossing-symmetric amplitudes.
 The optimizing measure has not been shown to come from a UV-complete
 amplitude. In particular, the original light-particle-loop question and
 additional crossing constraints are not solved. No literature novelty
-claim or complete original AI-session export is supplied. The independent
-proof is an exact computational certificate, not a Lean formalization.
+claim or complete original AI-session export is supplied. The independent Python
+proof is an exact computational certificate. A separate complete Lean
+formalization of the fixed model has now been verified.
 ## Lean status
 
-The supplemental Lean project is under development. The exact rational checker and computer-assisted optimality proof are distinct from Lean verification. See `LEAN_STATUS.md` for the current status.
+**Complete.** The exact real optimum, its attainment, the unique optimizer,
+and the 40-decimal rigorous enclosure all passed Lean kernel verification
+with only `propext`, `Classical.choice`, and `Quot.sound`.
+
+- [Final successful audit](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48553835999).
+- Main statements: `PC225.pc225_exact_optimum`, `PC225.pc225_unique_optimizer`,
+  `PC225.pc225_optimum_enclosure` in `ExactMain.lean`.
+- Rebuild from source using `bash verify_exact_lean.sh` after setting up pinned Mathlib.
+- See `LEAN_STATUS.md` for verified component runs, scope and reproduction details.
+
+The official Python checker still reports A/L3; the supplemental Lean
+result is stronger than the official rational lower-bound certificate.

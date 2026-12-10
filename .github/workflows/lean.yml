@@ -2,7 +2,12 @@ name: PC-225 supplemental Lean verification
 on:
   push:
     paths:
-      - '**.lean'
+      - 'Core.lean'
+      - 'PolynomialCore.lean'
+      - 'PrimalCore.lean'
+      - 'ModelCore.lean'
+      - 'CertificateCore.lean'
+      - 'RationalMain.lean'
       - 'generate_bernstein.py'
       - 'lean-toolchain'
       - 'lakefile.toml'

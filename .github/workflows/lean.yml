@@ -40,23 +40,24 @@ jobs:
             .lake
             lake-manifest.json
           key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
-      - name: Verify Core, PolynomialCore, PrimalCore and CertificateCore
+      - name: Verify Core, PolynomialCore, PrimalCore, ModelCore and CertificateCore
         run: |
           set -o pipefail
           mkdir -p .lake/build/lib/lean
           lake env lean -o .lake/build/lib/lean/Core.olean Core.lean 2>&1 | tee Core.log
           lake env lean -o .lake/build/lib/lean/PolynomialCore.olean PolynomialCore.lean 2>&1 | tee PolynomialCore.log
           lake env lean -o .lake/build/lib/lean/PrimalCore.olean PrimalCore.lean 2>&1 | tee PrimalCore.log
+          lake env lean -o .lake/build/lib/lean/ModelCore.olean ModelCore.lean 2>&1 | tee ModelCore.log
           lake env lean -o .lake/build/lib/lean/CertificateCore.olean CertificateCore.lean 2>&1 | tee CertificateCore.log
-          if grep -E 'sorryAx|declaration uses .sorry.' Core.log PolynomialCore.log PrimalCore.log CertificateCore.log; then exit 1; fi
+          if grep -E 'sorryAx|declaration uses .sorry.' Core.log PolynomialCore.log PrimalCore.log ModelCore.log CertificateCore.log; then exit 1; fi
           python3 - <<'PY'
           import re
-          s=open('Core.log').read()+'\n'+open('PolynomialCore.log').read()+'\n'+open('PrimalCore.log').read()+'\n'+open('CertificateCore.log').read()
+          s=open('Core.log').read()+'\n'+open('PolynomialCore.log').read()+'\n'+open('PrimalCore.log').read()+'\n'+open('CertificateCore.log').read()+'\n'+open('ModelCore.log').read()
           reports=re.findall(r"depends on axioms: \[(.*?)\]", s)
-          assert len(reports) == 31, (len(reports),s)
+          assert len(reports) == 39, (len(reports),s)
           for report in reports:
               assert set(x.strip() for x in report.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, report
-          print('Thirty-one theorem axiom audits passed.')
+          print('Thirty-nine theorem axiom audits passed.')
           PY
       - name: Generate and test first Bernstein segment
         run: |

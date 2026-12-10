@@ -87,10 +87,13 @@ theorem moment_weak_duality {Ω : Type*} [MeasurableSpace Ω]
   have at' : Integrable (fun x => w.beta * t x) μ := ht.const_mul _
   have h := integral_nonneg_of_ae hR
   have heq := integral_add ((((hk.sub a0).sub a1).sub a2).sub ag) at'
-  rw [integral_sub (((hk.sub a0).sub a1).sub a2) ag,
-      integral_sub ((hk.sub a0).sub a1) a2,
-      integral_sub (hk.sub a0) a1, integral_sub hk a0] at heq
-  simp only [Pi.sub_apply, Pi.add_apply, integral_const_mul] at heq
+  have eg := integral_sub (((hk.sub a0).sub a1).sub a2) ag
+  have e2 := integral_sub ((hk.sub a0).sub a1) a2
+  have e1 := integral_sub (hk.sub a0) a1
+  have e0 := integral_sub hk a0
+  simp only [Pi.sub_apply, Pi.add_apply] at heq eg e2 e1 e0
+  rw [eg, e2, e1, e0] at heq
+  simp only [integral_const_mul] at heq
   rw [heq] at h
   rw [h0, h1, h2, hG] at h
   have hb := mul_nonpos_of_nonneg_of_nonpos hβ hT
@@ -122,10 +125,13 @@ theorem moment_attainment {Ω : Type*} [MeasurableSpace Ω]
       _ = ∫ _ : Ω, (0 : ℝ) ∂μ := integral_congr_ae hR
       _ = 0 := integral_zero _ _ 
   have heq := integral_add ((((hk.sub a0).sub a1).sub a2).sub ag) at'
-  rw [integral_sub (((hk.sub a0).sub a1).sub a2) ag,
-      integral_sub ((hk.sub a0).sub a1) a2,
-      integral_sub (hk.sub a0) a1, integral_sub hk a0] at heq
-  simp only [Pi.sub_apply, Pi.add_apply, integral_const_mul] at heq
+  have eg := integral_sub (((hk.sub a0).sub a1).sub a2) ag
+  have e2 := integral_sub ((hk.sub a0).sub a1) a2
+  have e1 := integral_sub (hk.sub a0) a1
+  have e0 := integral_sub hk a0
+  simp only [Pi.sub_apply, Pi.add_apply] at heq eg e2 e1 e0
+  rw [eg, e2, e1, e0] at heq
+  simp only [integral_const_mul] at heq
   rw [heq] at h
   rw [h0, h1, h2, hG, hT] at h
   unfold bound

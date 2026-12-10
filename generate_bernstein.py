@@ -17,7 +17,7 @@ edges=[Q(1,100)]+list(map(Q,d['energy_cuts']))+[Q(1)]
 rows=energy_coefficients(weights,eta)
 def real(x):
     x=Q(x)
-    return f"(({x.numerator} : ℝ) / {x.denominator})"
+    return f"({x.numerator} : ℝ)" if x.denominator == 1 else f"(({x.numerator} : ℝ) / {x.denominator})"
 def make(n,l,r):
     # Unnormalised Bernstein coefficients of the energy polynomials:
     # each term is coefficient_i * t^i * (1-t)^(28-i).

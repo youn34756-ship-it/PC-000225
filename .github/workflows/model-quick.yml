@@ -57,7 +57,7 @@ jobs:
           mkdir -p .lake/build/lib/lean checked
           cp bundle/lib/*.olean .lake/build/lib/lean/
           cp bundle/src/*.lean .
-      - name: Kernel-check root equations, attainment and uniqueness
+      - name: Kernel-check exact four-atom measure and uniqueness after parity correction
         run: |
           set -eo pipefail
           for module in RootEquations ContactSign ExactMainCore ExactUniqueness; do

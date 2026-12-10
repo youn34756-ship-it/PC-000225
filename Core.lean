@@ -4,6 +4,7 @@ import Mathlib
 The concrete algebraic root and polynomial certificates are not axioms:
 their verification is a separate, unfinished formalization task. -/
 namespace PC225
+noncomputable section
 open MeasureTheory
 open scoped BigOperators
 
@@ -58,7 +59,6 @@ theorem cleared_eq (w : DualWeights) (y X : ℝ) (hy : 0 < y) :
     clearedResidual w y X = y^22 * residual w y X := by
   unfold clearedResidual residual crossingKernel
   field_simp [ne_of_gt hy]
-  <;> ring
 
 theorem residual_nonneg (w : DualWeights) (y X : ℝ) (hy : 0 < y)
     (h : 0 ≤ clearedResidual w y X) : 0 ≤ residual w y X := by
@@ -86,11 +86,12 @@ theorem moment_weak_duality {Ω : Type*} [MeasurableSpace Ω]
   have ag : Integrable (fun x => w.eta * g x) μ := hg.const_mul _
   have at' : Integrable (fun x => w.beta * t x) μ := ht.const_mul _
   have h := integral_nonneg_of_ae hR
-  rw [integral_add ((((hk.sub a0).sub a1).sub a2).sub ag) at',
-      integral_sub (((hk.sub a0).sub a1).sub a2) ag,
+  have heq := integral_add ((((hk.sub a0).sub a1).sub a2).sub ag) at'
+  rw [integral_sub (((hk.sub a0).sub a1).sub a2) ag,
       integral_sub ((hk.sub a0).sub a1) a2,
-      integral_sub (hk.sub a0) a1, integral_sub hk a0] at h
-  simp only [Pi.sub_apply, Pi.add_apply, integral_const_mul] at h
+      integral_sub (hk.sub a0) a1, integral_sub hk a0] at heq
+  simp only [Pi.sub_apply, Pi.add_apply, integral_const_mul] at heq
+  rw [heq] at h
   rw [h0, h1, h2, hG] at h
   have hb := mul_nonpos_of_nonneg_of_nonpos hβ hT
   unfold bound
@@ -120,11 +121,12 @@ theorem moment_attainment {Ω : Type*} [MeasurableSpace Ω]
     calc
       _ = ∫ _ : Ω, (0 : ℝ) ∂μ := integral_congr_ae hR
       _ = 0 := integral_zero _ _ 
-  rw [integral_add ((((hk.sub a0).sub a1).sub a2).sub ag) at',
-      integral_sub (((hk.sub a0).sub a1).sub a2) ag,
+  have heq := integral_add ((((hk.sub a0).sub a1).sub a2).sub ag) at'
+  rw [integral_sub (((hk.sub a0).sub a1).sub a2) ag,
       integral_sub ((hk.sub a0).sub a1) a2,
-      integral_sub (hk.sub a0) a1, integral_sub hk a0] at h
-  simp only [Pi.sub_apply, Pi.add_apply, integral_const_mul] at h
+      integral_sub (hk.sub a0) a1, integral_sub hk a0] at heq
+  simp only [Pi.sub_apply, Pi.add_apply, integral_const_mul] at heq
+  rw [heq] at h
   rw [h0, h1, h2, hG, hT] at h
   unfold bound
   linarith
@@ -158,4 +160,5 @@ theorem certified_score_interval :
 #print axioms certified_beta_nonneg
 #print axioms certified_bound_exact
 #print axioms certified_score_interval
+end
 end PC225

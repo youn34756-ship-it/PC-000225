@@ -45,9 +45,12 @@ jobs:
         run: |
           set -eo pipefail
           mkdir -p .lake/build/lib/lean
-          for module in Core PolynomialCore PrimalCore CertificateCore BanachCore IntervalCore SlopeCore ContactPoly AlgebraicModel; do
+          for module in Core PolynomialCore PrimalCore CertificateCore BanachCore IntervalCore SlopeCore RootCertificateCore ContactPoly AlgebraicModel ContactCertificate; do
             lake env lean -o .lake/build/lib/lean/"$module".olean "$module".lean 2>&1 | tee "$module".log
           done
+          python3 generate_root.py
+          lake env lean -o .lake/build/lib/lean/RootData.olean RootData.lean 2>&1 | tee RootData.log
+          lake env lean -o .lake/build/lib/lean/RootEquations.olean RootEquations.lean 2>&1 | tee RootEquations.log
           if grep -E 'sorryAx|error:' *.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()

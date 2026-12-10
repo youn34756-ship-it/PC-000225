@@ -27,3 +27,30 @@ agent tool-call export.
 
 The final proof is not counted as complete until all target declarations
 have a successful standard-axiom audit.
+
+## Verified final components
+
+- Run [48552192584](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48552192584)
+  passed shared preparation, the concrete root recheck, and all 16
+  contact blocks (128 finite spins). The initial model job failed on
+  an upper-endpoint list equality, so the run was not globally green.
+- Run [48553003365](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48553003365)
+  assembled all checked blocks and verified the three tail polynomials.
+  Both finite_contact_positive and tail_contact_positive have only the
+  three standard axioms.
+- Run 48552789605 passed ContactSign but exposed dependent-subtype
+  parity and finite-sum rewriting errors in ExactMainCore. Commit
+  ba07c4349360e8f2eedfaa1c11547aba8d5a4587 fixed those.
+- Run 48553184634 compiled all ExactMainCore theorems, including
+  alg_global_minimum and optimal_contact_ae. ExactUniqueness failed on
+  unavailable notation 'on', corrected by explicit pairwise
+  disjointness in commit a697438a664d52c7a501732f7391a32b48eb315c.
+- Run [48553494778](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48553494778)
+  completed successfully. The moment matrix is nonsingular and
+  alg_optimizer_unique has only the three standard axioms.
+- Run [48553835999](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48553835999)
+  is the final theorem assembly, using checked artifacts from these
+  exact source-matched runs. See the run for the actual final verdict.
+
+The script verify_exact_lean.sh supports a full rebuild from source
+without relying on archived CI artifacts.

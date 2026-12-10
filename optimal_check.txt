@@ -1,0 +1,13 @@
+Exact Banach certificate: PASS; contraction < 3.8231956998313246e-44 center correction < 4.63877789803e-74
+Contact quotient spin 0 certified, leaves 1 depth 0
+Contact quotient spin 18 certified, leaves 1 depth 0
+Contact quotient spin 76 certified, leaves 1 depth 0
+Contact quotient spin 144 certified, leaves 1 depth 0
+Global dual positivity: PASS; 128 finite spins and infinite tail; 182 Bernstein leaves, max depth 4
+Unique primal optimizer: PASS; moment minor excludes zero
+Exact global primal-dual optimum: PASS
+Lower = -104625.6118372028664490805067342394157732246295
+Upper = -104625.6118372028664490805067342394157732246294
+Width = 1/10000000000000000000000000000000000000000
+Integer optimum = -104626
+Official rational bound is below optimum by less than 3e-17: PASS

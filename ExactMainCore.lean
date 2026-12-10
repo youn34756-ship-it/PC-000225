@@ -6,9 +6,12 @@ noncomputable section
 open MeasureTheory
 open scoped BigOperators
 
+theorem alg_spin_even (i : Fin 4) : Even (algSpin i) := by
+  fin_cases i <;> decide
+
 def algPoint (z : Vec 11) (h : ContactConditions z) (i : Fin 4) : ModelPoint :=
   ⟨(algEnergy z i,algSpin i), (h.energy_range i).1, (h.energy_range i).2,
-    by fin_cases i <;> decide⟩
+    alg_spin_even i⟩
 
 def algMeasure (z : Vec 11) (h : ContactConditions z) : Measure ModelPoint :=
   ∑ i : Fin 4, ENNReal.ofReal (algMass z i) • Measure.dirac (algPoint z h i)
@@ -68,7 +71,8 @@ theorem alg_objective (z : Vec 11) (h : ContactConditions z) :
       (algebraicWeights z).l2*algIntegral z (fun y _ => y^6) -
       (algebraicWeights z).eta*algIntegral z G +
       (algebraicWeights z).beta*algIntegral z crossingKernel := by
-    simp only [residual,algIntegral_add,algIntegral_sub,algIntegral_scale]
+    norm_num [algIntegral,residual,Fin.sum_univ_succ]
+    <;> ring
   rw [hr,h.energy0,h.energy1,h.energy2,h.slope,h.crossing] at hzero
   unfold objective
   rw [alg_integral]

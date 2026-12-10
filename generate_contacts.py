@@ -23,7 +23,7 @@ def coeffs(a,b,c,d,z):
         I(-12*a/25-24*b/125), I(42*a/125)+scale(-a,l2)]
 
 def quotient(p,r):
-    return [peval(p[i+1:],r) for i in range(len(p))]
+    return [I(peval(p[i+1:],r)) for i in range(len(p))]
 
 def cuts_for(p,label):
     # Use the same full list length, including trailing zeros, as Lean.

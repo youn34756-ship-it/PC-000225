@@ -11,6 +11,7 @@ addition to, not a substitute for, the raw trajectory.
 - [Visible chat milestones](chat_excerpt.md).
 - [Supplemental Lean development evidence](lean_development_01.md).
 - [Second Lean development record](lean_development_02.md).
+- [Third Lean development record](lean_development_03.md).
 - [Original checker JSON](../check_output.txt).
 - [Independent dual check](../dual_check.txt).
 - [Independent primal check](../primal_check.txt).

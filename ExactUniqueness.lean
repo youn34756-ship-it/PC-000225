@@ -109,7 +109,7 @@ theorem supported_decomposition (z : Vec 11) (h : ContactConditions z)
     filter_upwards [ha] with p hp
     obtain ⟨i,hi⟩ := (contact_iff_point z h p).mp hp
     exact Set.mem_iUnion.mpr ⟨i,by simpa using hi⟩
-  have hdisj : Pairwise (Disjoint on (fun i : Fin 4 => ({algPoint z h i}:Set ModelPoint))) := by
+  have hdisj : Pairwise (fun i j : Fin 4 => Disjoint ({algPoint z h i}:Set ModelPoint) {algPoint z h j}) := by
     intro i j hij
     exact Set.disjoint_singleton.mpr (fun he => hij (algPoint_injective z h he))
   have he := Measure.restrict_eq_self_of_ae_mem hmem

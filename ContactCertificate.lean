@@ -16,14 +16,18 @@ theorem realList_zipAdd (p q : List ℚ) :
     cases q with
     | nil => rfl
     | cons b q =>
-      simp only [realList,List.zipWith_cons_cons,List.map_cons,Rat.cast_add]
-      exact congrArg ((a:ℝ)+(b:ℝ) :: ·) (ih q)
+      change ((↑(a+b):ℝ) :: realList (List.zipWith (·+·) p q)) =
+        (((a:ℝ)+(b:ℝ)) :: List.zipWith (·+·) (realList p) (realList q))
+      rw [Rat.cast_add,ih q]
 
 theorem realList_scale (a : ℚ) (p : List ℚ) :
     realList (p.map (a*·)) = (realList p).map ((a:ℝ)*·) := by
   induction p with
   | nil => rfl
-  | cons b p ih => simp only [realList,List.map_cons,Rat.cast_mul]; exact congrArg ((a:ℝ)*(b:ℝ) :: ·) ih
+  | cons b p ih =>
+    change ((↑(a*b):ℝ) :: realList (p.map (a*·))) =
+      (((a:ℝ)*(b:ℝ)) :: (realList p).map ((a:ℝ)*·))
+    rw [Rat.cast_mul,ih]
 
 theorem realList_elevate (l r : ℚ) (p : List ℚ) :
     realList (elevate l r p) = elevate (l:ℝ) (r:ℝ) (realList p) := by
@@ -58,10 +62,13 @@ theorem segment_sound (p : List ℚ) (hp : p ≠ []) (l r : ℚ) (x : ℝ)
     (hl : (l:ℝ) ≤ x) (hr : x ≤ (r:ℝ)) (h : segmentOK p l r = true) :
     0 < eval (realList p) x := by
   simp only [segmentOK,Bool.and_eq_true,decide_eq_true_eq] at h
-  apply bern_positive _ (by simpa [realList] using hp) (l:ℝ) (r:ℝ) x
+  apply bern_positive _ (by cases p with
+      | nil => contradiction
+      | cons a p => simp [realList]) (l:ℝ) (r:ℝ) x
     (by exact_mod_cast h.1) hl hr
   rw [←realList_bern]
   intro a ha
+  change a ∈ List.map (fun q : ℚ => (q:ℝ)) (bern l r p) at ha
   obtain ⟨q,hq,rfl⟩ := List.mem_map.mp ha
   have hq' : 0 < q := of_decide_eq_true ((List.all_eq_true.mp h.2) q hq)
   exact_mod_cast hq'

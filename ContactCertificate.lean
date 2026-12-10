@@ -5,7 +5,7 @@ noncomputable section
 open scoped BigOperators
 namespace ContactPoly
 
-def realList (p : List ℚ) : List ℝ := p.map (fun a => (a:ℝ))
+def realList (p : List ℚ) : List ℝ := List.map (fun a : ℚ => (a:ℝ)) p
 
 theorem realList_zipAdd (p q : List ℚ) :
     realList (List.zipWith (· + ·) p q) =

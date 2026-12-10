@@ -6,6 +6,9 @@ on:
       - 'AlgebraicModel.lean'
       - 'ContactCertificate.lean'
       - 'ContactSign.lean'
+      - 'ExactMainCore.lean'
+      - 'ExactUniqueness.lean'
+      - 'ExactMain.lean'
       - 'RootEquations.lean'
       - 'generate_contacts.py'
       - '.github/workflows/contact.yml'
@@ -46,13 +49,15 @@ jobs:
         run: |
           set -eo pipefail
           mkdir -p .lake/build/lib/lean
-          for module in Core PolynomialCore PrimalCore CertificateCore BanachCore IntervalCore SlopeCore RootCertificateCore ContactPoly AlgebraicModel ContactCertificate; do
+          for module in Core PolynomialCore PrimalCore ModelCore CertificateCore BanachCore IntervalCore SlopeCore RootCertificateCore ContactPoly AlgebraicModel ContactCertificate; do
             lake env lean -o .lake/build/lib/lean/"$module".olean "$module".lean 2>&1 | tee "$module".log
           done
           python3 generate_root.py
           lake env lean -o .lake/build/lib/lean/RootData.olean RootData.lean 2>&1 | tee RootData.log
           lake env lean -o .lake/build/lib/lean/RootEquations.olean RootEquations.lean 2>&1 | tee RootEquations.log
           lake env lean -o .lake/build/lib/lean/ContactSign.olean ContactSign.lean 2>&1 | tee ContactSign.log
+          lake env lean -o .lake/build/lib/lean/ExactMainCore.olean ExactMainCore.lean 2>&1 | tee ExactMainCore.log
+          lake env lean -o .lake/build/lib/lean/ExactUniqueness.olean ExactUniqueness.lean 2>&1 | tee ExactUniqueness.log
           if grep -E 'sorryAx|error:' *.log; then exit 1; fi
       - name: Generate adaptive cuts and check first block
         run: |

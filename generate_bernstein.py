@@ -32,7 +32,7 @@ def make(n,l,r):
     name=f"Seg{n}"
     s=["import CertificateCore","","namespace PC225",f"namespace {name}",
        "noncomputable section","set_option maxRecDepth 100000",
-       "set_option maxHeartbeats 0", "set_option maxDigits 10000",""]
+       "set_option maxHeartbeats 0",""]
     for v,ar in zip("abcd",a):
         s.append(f"def {v} : Fin 29 → ℤ := !["+",\n  ".join(map(str,ar))+"]")
     s.extend(["",f"def scale : ℝ := {D}",""])

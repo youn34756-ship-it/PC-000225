@@ -39,22 +39,52 @@ jobs:
             .lake
             lake-manifest.json
           key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
-      - name: Verify Core
+      - name: Verify Core and PolynomialCore
         run: |
           set -o pipefail
-          lake env lean Core.lean 2>&1 | tee Core.log
-          if grep -E 'sorryAx|declaration uses .sorry.' Core.log; then exit 1; fi
+          mkdir -p .lake/build/lib/lean
+          lake env lean -o .lake/build/lib/lean/Core.olean Core.lean 2>&1 | tee Core.log
+          lake env lean -o .lake/build/lib/lean/PolynomialCore.olean PolynomialCore.lean 2>&1 | tee PolynomialCore.log
+          if grep -E 'sorryAx|declaration uses .sorry.' Core.log PolynomialCore.log; then exit 1; fi
           python3 - <<'PY'
           import re
-          s=open('Core.log').read()
+          s=open('Core.log').read()+'\n'+open('PolynomialCore.log').read()
           reports=re.findall(r"depends on axioms: \[(.*?)\]", s)
-          assert len(reports) == 7, (len(reports),s)
+          assert len(reports) == 14, (len(reports),s)
           for report in reports:
               assert set(x.strip() for x in report.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, report
-          print('Seven theorem axiom audits passed.')
+          print('Fourteen theorem axiom audits passed.')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lean-logs
-          path: Core.log
+          path: '*.log'
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify archived original proof bytes
+        run: |
+          set -e
+          git hash-object submission/bound.json
+          test "$(git hash-object submission/bound.json)" = a864f6e5ef567d063ce07353a32131a8489779da
+          test "$(git hash-object root_center.json)" = 13509f048dfd371c5d77bd4fd395596f860db392
+          test "$(git hash-object verify_dual.py)" = d17b939d92c826175e168e45cf7f15b03e4b3452
+          test "$(git hash-object verify_optimal.py)" = 1cec7c1c546e2f59fa1f81d3d505b0872625c0dc
+          test "$(git hash-object verify_primal.py)" = ec36aba5c3f16a317623f87884e4aadd4d488a9d
+          test "$(git hash-object primal_certificate.json)" = d76b8bc1d080338f6524cfa21cbdcf673054296b
+      - name: Independently rerun exact certificates
+        run: |
+          set -o pipefail
+          python3 verify_dual.py | tee dual-rerun.txt
+          python3 verify_primal.py | tee primal-rerun.txt
+          python3 verify_optimal.py | tee optimum-rerun.txt
+          grep -F 'Exact global primal-dual optimum: PASS' optimum-rerun.txt
+          grep -F 'Unique primal optimizer: PASS' optimum-rerun.txt
+          grep -F 'Integer optimum = -104626' optimum-rerun.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-exact-certificate-logs
+          path: '*-rerun.txt'

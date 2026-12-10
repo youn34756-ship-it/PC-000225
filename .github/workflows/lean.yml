@@ -39,21 +39,22 @@ jobs:
             .lake
             lake-manifest.json
           key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
-      - name: Verify Core and PolynomialCore
+      - name: Verify Core, PolynomialCore and PrimalCore
         run: |
           set -o pipefail
           mkdir -p .lake/build/lib/lean
           lake env lean -o .lake/build/lib/lean/Core.olean Core.lean 2>&1 | tee Core.log
           lake env lean -o .lake/build/lib/lean/PolynomialCore.olean PolynomialCore.lean 2>&1 | tee PolynomialCore.log
-          if grep -E 'sorryAx|declaration uses .sorry.' Core.log PolynomialCore.log; then exit 1; fi
+          lake env lean -o .lake/build/lib/lean/PrimalCore.olean PrimalCore.lean 2>&1 | tee PrimalCore.log
+          if grep -E 'sorryAx|declaration uses .sorry.' Core.log PolynomialCore.log PrimalCore.log; then exit 1; fi
           python3 - <<'PY'
           import re
-          s=open('Core.log').read()+'\n'+open('PolynomialCore.log').read()
+          s=open('Core.log').read()+'\n'+open('PolynomialCore.log').read()+'\n'+open('PrimalCore.log').read()
           reports=re.findall(r"depends on axioms: \[(.*?)\]", s)
-          assert len(reports) == 14, (len(reports),s)
+          assert len(reports) == 22, (len(reports),s)
           for report in reports:
               assert set(x.strip() for x in report.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, report
-          print('Fourteen theorem axiom audits passed.')
+          print('Twenty-two theorem axiom audits passed.')
           PY
       - uses: actions/upload-artifact@v4
         if: always()

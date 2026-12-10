@@ -1,0 +1,63 @@
+name: PC-225 algebraic root proof development
+on:
+  push:
+    paths:
+      - 'BanachCore.lean'
+      - 'IntervalCore.lean'
+      - 'SlopeCore.lean'
+      - 'RootSystem.lean'
+      - 'generate_root.py'
+      - '.github/workflows/root.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+      - uses: actions/cache/restore@v4
+        id: lake-cache
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Initialize Mathlib
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        run: |
+          lake update
+          lake exe cache get
+      - uses: actions/cache/save@v4
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Verify root-certificate foundations
+        run: |
+          set -eo pipefail
+          mkdir -p .lake/build/lib/lean
+          lake env lean -o .lake/build/lib/lean/BanachCore.olean BanachCore.lean 2>&1 | tee BanachCore.log
+          lake env lean -o .lake/build/lib/lean/IntervalCore.olean IntervalCore.lean 2>&1 | tee IntervalCore.log
+          python3 - <<'PY'
+          import re
+          s=open('BanachCore.log').read()+open('IntervalCore.log').read()
+          reports=re.findall(r"depends on axioms: \[(.*?)\]",s)
+          assert len(reports)==13,(len(reports),s)
+          for report in reports:
+              assert set(x.strip() for x in report.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, report
+          print('Root-certificate foundation: thirteen theorem audits passed.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: root-development-logs
+          path: '*.log'

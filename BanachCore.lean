@@ -6,6 +6,7 @@ eleven-dimensional root certificate must be supplied separately. -/
 namespace PC225
 noncomputable section
 open Set
+open scoped NNReal
 
 abbrev Vec (n : ℕ) := Fin n → ℝ
 
@@ -36,7 +37,7 @@ theorem root_of_banach {n : ℕ} (F A : Vec n → Vec n)
     intro x y
     exact hL x.val x.property y.val y.property
   obtain ⟨x,hx,hfix,_,_⟩ :=
-    ContractingWith.exists_fixedPoint' (isClosed_closedBall.isComplete) hMaps hC hcB
+    ContractingWith.exists_fixedPoint' (Metric.isClosed_closedBall.isComplete) hMaps hC hcB
       (edist_ne_top _ _)
   have hzero (x : Vec n) (hx : T x = x) : F x = 0 := by
     apply (hA (F x)).mp
@@ -53,7 +54,11 @@ theorem root_of_banach {n : ℕ} (F A : Vec n → Vec n)
   rw [hyfix,hfix'] at hd
   have hq' : (q:ℝ) < 1 := by exact_mod_cast hq
   apply dist_eq_zero.mp
-  nlinarith [dist_nonneg (x:=y) (y:=x)]
+  by_contra hn
+  have hp : 0 < dist y x := lt_of_le_of_ne dist_nonneg (Ne.symm hn)
+  have hlt : (q:ℝ)*dist y x < dist y x := by
+    simpa only [one_mul] using mul_lt_mul_of_pos_right hq' hp
+  exact (not_lt_of_ge hd) hlt
 
 -- A map with a uniform coordinate Lipschitz bound contracts in the
 -- supremum metric used by finite real vectors.

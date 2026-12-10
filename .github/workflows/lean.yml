@@ -1,0 +1,60 @@
+name: PC-225 supplemental Lean verification
+on:
+  push:
+    paths:
+      - '**.lean'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - '.github/workflows/lean.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+      - uses: actions/cache/restore@v4
+        id: lake-cache
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Initialize Mathlib
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        run: |
+          lake update
+          lake exe cache get
+      - uses: actions/cache/save@v4
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Verify Core
+        run: |
+          set -o pipefail
+          lake env lean Core.lean 2>&1 | tee Core.log
+          if grep -E 'sorryAx|declaration uses .sorry.' Core.log; then exit 1; fi
+          python3 - <<'PY'
+          import re
+          s=open('Core.log').read()
+          reports=re.findall(r"depends on axioms: \[(.*?)\]", s)
+          assert len(reports) == 7, (len(reports),s)
+          for report in reports:
+              assert set(x.strip() for x in report.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, report
+          print('Seven theorem axiom audits passed.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lean-logs
+          path: Core.log

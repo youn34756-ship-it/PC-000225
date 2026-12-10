@@ -54,3 +54,17 @@ have a successful standard-axiom audit.
 
 The script verify_exact_lean.sh supports a full rebuild from source
 without relying on archived CI artifacts.
+
+## Final successful theorem audit
+
+Run 48553835999, job 149177607477, completed successfully. Actual final
+Lean reports:
+
+```
+'PC225.pc225_exact_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC225.pc225_unique_optimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC225.pc225_optimum_enclosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exact global optimum, unique optimizer and rigorous decimal enclosure: kernel verified.
+```
+
+The final theorem source was checked at model revision 5f3f136c808c2a27fb3a9693258d9425e5c736dd. The source-only rebuild script is provided separately. One nonfatal style warning suggests theorem rather than def for exactConditions. No complete raw trajectory export is claimed.

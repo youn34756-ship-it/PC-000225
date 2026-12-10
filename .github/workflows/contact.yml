@@ -45,7 +45,7 @@ jobs:
             .lake
             lake-manifest.json
           key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
-      - name: Compile polynomial and exact-model foundations
+      - name: Compile exact-model foundations and optimizer uniqueness
         run: |
           set -eo pipefail
           mkdir -p .lake/build/lib/lean

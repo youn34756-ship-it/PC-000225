@@ -1,0 +1,4 @@
+Independent exact dual check: PASS
+Bernstein coefficient rows: 261 finite spins per row: 128 and all higher spins
+Rational lower bound = -3138768355116085993473165202026793/30000000000000000000000000000
+Approximation = -104625.61183720287 floor = -104626

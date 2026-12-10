@@ -1,0 +1,56 @@
+name: PC-225 exact contact certificate
+on:
+  push:
+    paths:
+      - 'ContactPoly.lean'
+      - 'AlgebraicModel.lean'
+      - 'ContactCertificate.lean'
+      - 'RootEquations.lean'
+      - 'generate_contacts.py'
+      - '.github/workflows/contact.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+      - uses: actions/cache/restore@v4
+        id: lake-cache
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Initialize Mathlib
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        run: |
+          lake update
+          lake exe cache get
+      - uses: actions/cache/save@v4
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Compile polynomial and exact-model foundations
+        run: |
+          set -eo pipefail
+          mkdir -p .lake/build/lib/lean
+          for module in Core PolynomialCore PrimalCore CertificateCore BanachCore IntervalCore SlopeCore ContactPoly AlgebraicModel; do
+            lake env lean -o .lake/build/lib/lean/"$module".olean "$module".lean 2>&1 | tee "$module".log
+          done
+          if grep -E 'sorryAx|error:' *.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contact-development-logs
+          path: '*.log'

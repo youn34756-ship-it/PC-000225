@@ -23,10 +23,10 @@ Python job of [48543424876](https://github.com/youn34756-ship-it/PC-000225/actio
 The six principal files matched the original Git blob hashes; the
 rational certificates and algebraic optimum checks all passed.
 
+Run [48543424876](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48543424876) also completed successfully, including both Python and Lean jobs. Seven additional PolynomialCore theorems passed with the same three standard axioms: crossing_expansion, energy_expansion, bernstein_nonneg, crossing_tail_expansion, tailHigh_nonneg, spin_tail_nonneg, high_spin_X.
+
 ## Submitted for additional Lean compilation
 
-- PolynomialCore.lean: explicit Legendre crossing expansion, energy
-  polynomial identity, Bernstein positivity and spin-tail reduction.
 - PrimalCore.lean: concrete five-atom rational primal witness, exact
   moments, positive masses and objective.
 - [Latest combined run 48543576330](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48543576330).

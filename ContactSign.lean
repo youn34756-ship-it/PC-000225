@@ -53,7 +53,7 @@ theorem contact_factor_76 (z : Vec 11) (h : ContactConditions z) (y : ℝ) :
     rw [contact_neg_identity]
     unfold evaluateCoeffs spinP
     rw [RExpr.eval_pQuot]
-    norm_num [RExpr.eval]
+    norm_num [RExpr.eval,evaluateCoeffs]
   rw [he,ContactPoly.eval_neg]
   ring
 

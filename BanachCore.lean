@@ -30,7 +30,7 @@ theorem root_of_banach {n : ℕ} (F A : Vec n → Vec n)
       _ ≤ (q:ℝ)*dist x c + (1-(q:ℝ))*r :=
         add_le_add (hL x hx c hcB) hc
       _ ≤ (q:ℝ)*r + (1-(q:ℝ))*r :=
-        add_le_add_right (mul_le_mul_of_nonneg_left hx' q.coe_nonneg) _
+        add_le_add (mul_le_mul_of_nonneg_left hx' q.coe_nonneg) le_rfl
       _ = r := by ring
   have hC : ContractingWith q (hMaps.restrict T B B) := by
     refine ⟨hq, LipschitzWith.of_dist_le_mul ?_⟩

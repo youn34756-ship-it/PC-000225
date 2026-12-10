@@ -44,3 +44,12 @@ No historical raw tool-call data have been fabricated. Failed builds
 and incomplete proofs are not represented as successful final theorems.
 The full exact optimum and uniqueness proof remains a separate goal
 from the rational lower bound and integer optimum.
+
+## Verified final rational theorem
+
+Run 48546630954 completed with both jobs successful. The nine segments,
+all-energy/all-spin assembly and measure-level rational lower bound and
+integer optimum passed 54 named theorem axiom audits. Run 48547353011
+also compiled BanachCore, IntervalCore and SlopeCore (22 reports), but
+not the final root-certificate assembly. Commit cef0729f5baf8765825c6a9b71bff91e31ea4aba
+requests the concrete root certificate after additional assembly fixes.

@@ -157,7 +157,9 @@ theorem root_certificate {n : ℕ} (f : Fin n → RExpr n)
     have hrow : (∑ j, (((stepBounds c r A f i).slope j).absBound : ℝ)) ≤ (1/2:ℝ) := by
       have hq := hSlope i
       unfold slopeRowNorm at hq
-      exact_mod_cast hq
+      have hq' : ((∑ j, ((stepBounds c r A f i).slope j).absBound : ℚ) : ℝ) ≤ ((1/2 : ℚ) : ℝ) := Rat.cast_le.mpr hq
+      push_cast at hq'
+      exact hq'
     have hle := h.trans (mul_le_mul_of_nonneg_right hrow dist_nonneg)
     simpa [RExpr.eval_stepExpr,F,stepBounds] using hle
 

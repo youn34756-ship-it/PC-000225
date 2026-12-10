@@ -5,6 +5,7 @@ on:
       - 'ContactPoly.lean'
       - 'AlgebraicModel.lean'
       - 'ContactCertificate.lean'
+      - 'ContactSign.lean'
       - 'RootEquations.lean'
       - 'generate_contacts.py'
       - '.github/workflows/contact.yml'
@@ -51,9 +52,30 @@ jobs:
           python3 generate_root.py
           lake env lean -o .lake/build/lib/lean/RootData.olean RootData.lean 2>&1 | tee RootData.log
           lake env lean -o .lake/build/lib/lean/RootEquations.olean RootEquations.lean 2>&1 | tee RootEquations.log
+          lake env lean -o .lake/build/lib/lean/ContactSign.olean ContactSign.lean 2>&1 | tee ContactSign.log
           if grep -E 'sorryAx|error:' *.log; then exit 1; fi
+      - name: Generate adaptive cuts and check first block
+        run: |
+          set -eo pipefail
+          python3 generate_contacts.py
+          lake env lean -o .lake/build/lib/lean/ContactBlock0.olean ContactBlock0.lean 2>&1 | tee ContactBlock0.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: contact-development-logs
           path: '*.log'
+  contact-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replay exact cut generator
+        run: |
+          set -eo pipefail
+          python3 generate_contacts.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-contact-data
+          path: |
+            ContactBlock*.lean
+            ExactContactData.lean

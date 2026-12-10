@@ -49,7 +49,11 @@ theorem contact_factor_76 (z : Vec 11) (h : ContactConditions z) (y : ℝ) :
   rw [ContactPoly.factor_one _ y _ hz]
   have he : evaluateCoeffs (contactExprs 76) z =
       (ContactPoly.quot (spinP z 76) 1).map Neg.neg := by
-    norm_num [contactExprs,contact_neg_identity,evaluateCoeffs,spinP,RExpr.eval_pQuot,RExpr.eval]
+    change evaluateCoeffs ((RExpr.pQuot (spinExprs 76) (RExpr.lit 1)).map RExpr.neg) z = _
+    rw [contact_neg_identity]
+    unfold evaluateCoeffs spinP
+    rw [RExpr.eval_pQuot]
+    norm_num [RExpr.eval]
   rw [he,ContactPoly.eval_neg]
   ring
 
@@ -94,7 +98,8 @@ theorem finite_cleared_characterization (z : Vec 11) (hc : ContactConditions z)
     have hf := product_sign_iff (1-y) _ (sub_nonneg.mpr hr) hp
     refine ⟨hf.1,?_⟩
     rw [hf.2]
-    simp [IsContact,sub_eq_zero,eq_comm]
+    norm_num [IsContact]
+    constructor <;> intro hh <;> linarith
   by_cases h144 : J=144
   · subst J
     rw [contact_factor_144 z hc]

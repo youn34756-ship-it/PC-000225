@@ -1,0 +1,109 @@
+name: PC-225 final theorem assembly
+on:
+  workflow_run:
+    workflows: ["PC-225 fast model recheck"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      model_run:
+        description: "Successful fast model recheck run ID"
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  final:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+      - uses: actions/cache/restore@v4
+        id: lake-cache
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Initialize Mathlib
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        run: |
+          lake update
+          lake exe cache get
+      - uses: actions/cache/save@v4
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .lake
+            lake-manifest.json
+          key: pc225-lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+      - name: Check shared source identity
+        run: |
+          git diff --exit-code ce13272dc32e125b885a09e868baa307ff6e6d48 HEAD -- Core.lean PolynomialCore.lean PrimalCore.lean ModelCore.lean CertificateCore.lean BanachCore.lean IntervalCore.lean SlopeCore.lean RootCertificateCore.lean ContactPoly.lean AlgebraicModel.lean ContactCertificate.lean generate_root.py generate_contacts.py verify_optimal.py verify_dual.py root_center.json submission/bound.json lean-toolchain lakefile.toml
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-prepared
+          path: bundle
+          run-id: 48552192584
+          github-token: ${{ github.token }}
+      - name: Restore shared proof modules
+        run: |
+          mkdir -p .lake/build/lib/lean checked
+          cp bundle/lib/*.olean .lake/build/lib/lean/
+          cp bundle/src/*.lean .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: exact-block-*-checked
+          path: checked
+          merge-multiple: true
+          run-id: 48552192584
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-root-checked
+          path: checked
+          run-id: 48552192584
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-contact-assembled
+          path: checked
+          run-id: 48553003365
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-model-rechecked
+          path: checked
+          run-id: ${{ github.event.workflow_run.id || inputs.model_run }}
+          github-token: ${{ github.token }}
+      - name: Verify all final theorem statements and axioms
+        run: |
+          set -eo pipefail
+          test "$(find checked -name 'ContactBlock*.olean' | wc -l)" = 16
+          cp checked/*.olean .lake/build/lib/lean/
+          lake env lean ExactMain.lean 2>&1 | tee ExactMain.log
+          python3 - <<'PY'
+          import re
+          s=open('ExactMain.log').read()
+          reports=re.findall(r"'([^']+)' depends on axioms: \[(.*?)\]",s)
+          expected={'PC225.pc225_exact_optimum','PC225.pc225_unique_optimizer','PC225.pc225_optimum_enclosure'}
+          assert {n for n,_ in reports}==expected,reports
+          for n,r in reports:
+              assert set(x.strip() for x in r.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'},(n,r)
+          assert 'sorryAx' not in s and 'error:' not in s
+          print('Exact global optimum, unique optimizer and rigorous decimal enclosure: kernel verified.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-final-theorem-logs
+          path: ExactMain.log

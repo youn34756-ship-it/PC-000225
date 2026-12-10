@@ -1,29 +1,53 @@
-# Supplemental Lean project
+# Supplemental Lean project status
 
-This is a **new independent formalization**, not the original official
+This is a new independent Lean formalization, not the original official
 Python checker. No official Lean theorem was supplied in the task.
 
-Initial file `Core.lean` defines the exact moment kernels, the cleared dual
-residual, the rational certificate weights, general weak duality and
-complementary slackness lemmas. It includes axiom audits. These are
-intermediate theorems: they do not assume or claim the concrete
-pointwise certificate, the algebraic root or the complete exact optimum.
-Initial compilation has been requested; consult Actions for actual results.
+## Verified
 
-Remaining obligations:
+Run [48543132157](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48543132157)
+completed successfully at commit `aa07d87bd94c120878ae72cf1255d81450e3360e`.
+All seven Core theorems compiled, each depending only on
+`propext`, `Classical.choice`, `Quot.sound`:
 
-1. Prove the degree-28 energy and degree-18 spin coefficient identities
-   from the kernel definitions, and formally verify the concrete rational
-   Bernstein certificate, including the unbounded spin tail.
-2. Formalize the exact feasible atomic measures.
-3. Prove the existence of the isolated algebraic root and its contact
+- cleared_eq
+- residual_nonneg
+- moment_weak_duality
+- moment_attainment
+- certified_beta_nonneg
+- certified_bound_exact
+- certified_score_interval
+
+The independent exact Python proof was also rerun successfully in the
+Python job of [48543424876](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48543424876).
+The six principal files matched the original Git blob hashes; the
+rational certificates and algebraic optimum checks all passed.
+
+## Submitted for additional Lean compilation
+
+- PolynomialCore.lean: explicit Legendre crossing expansion, energy
+  polynomial identity, Bernstein positivity and spin-tail reduction.
+- PrimalCore.lean: concrete five-atom rational primal witness, exact
+  moments, positive masses and objective.
+- [Latest combined run 48543576330](https://github.com/youn34756-ship-it/PC-000225/actions/runs/48543576330).
+
+These additional modules have been authored and CI requested; do not
+interpret an uncompleted run as a verified theorem.
+
+## Remaining obligations
+
+1. Prove and verify the concrete rational Bernstein coefficient tables
+   and their exact relation to the kernel definitions, including every
+   finite spin and the unbounded spin tail.
+2. Connect the explicit finite atomic witness to the full
+   measure-theoretic feasible set.
+3. Prove existence of the isolated algebraic root and its contact
    identities with the full contraction certificate.
-4. Formalize strict global positivity of its contact quotients and the
-   uniqueness of the optimal measure.
-5. Assemble the exact global optimum theorem without unproved assumptions,
-   and check its dependencies. Only propext, Classical.choice and
-   Quot.sound are allowed (or a subset).
+4. Formalize strict global positivity of the algebraic contact
+   quotients and uniqueness of the optimal measure.
+5. Assemble and audit the unconditional exact global optimum theorem.
 
-No custom axioms, admitted proofs or native-code-trust shortcuts will count
-as completion. The original A/L3 checker and the independent Python
-interval-arithmetic certificate are reported separately.
+Only the three standard Lean axioms (or a subset) are permitted. No custom
+axioms, admitted proofs or native-code-trust shortcuts count as completion.
+The official A/L3 checker and the independent exact Python result remain
+separate from the incomplete Lean formalization.
